@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shop Verse — Minimal eCommerce</title>
+  <!-- Poppins font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ======================
+       Reset & base
+       ====================== */
+    :root{
+      --bg1: #f7fafc;
+      --bg2: #eef2ff;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --accent: #5b6cff;
+      --accent-2: #7c3aed;
+      --glass: rgba(255,255,255,0.6);
+      --radius: 14px;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#0f172a}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    /* ======================
+       Layout
+       ====================== */
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    header{backdrop-filter: blur(6px);background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.45));border-radius:12px;padding:12px;margin-bottom:22px;display:flex;align-items:center;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    nav{margin-left:auto;display:flex;gap:12px;align-items:center}
+    nav a{padding:8px 12px;border-radius:10px;color:var(--muted);font-weight:600}
+    nav a.active{background:rgba(91,108,255,0.09);color:var(--accent)}
+
+    .login-row{display:flex;gap:8px;align-items:center;margin-left:12px}
+    .login-row input{padding:8px 10px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);min-width:210px}
+    .btn{background:var(--accent);color:white;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(91,108,255,0.12)}
+
+    /* ======================
+       Hero / Home
+       ====================== */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:center;padding:28px;background:linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.35));border-radius:12px}
+    .hero h1{font-size:34px;margin:0}
+    .hero p{color:var(--muted);margin-top:8px}
+    .hero .cta{margin-top:18px}
+    .banner{border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(11,14,29,0.06)}
+    .banner img{height:100%;width:100%;object-fit:cover}
+
+    /* ======================
+       Products grid
+       ====================== */
+    .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+    .search{flex:1;min-width:180px}
+    .search input{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(15,23,42,0.06)}
+    .select{padding:10px;border-radius:10px;border:1px solid rgba(15,23,42,0.06)}
+
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+    .card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 20px rgba(11,14,29,0.04);transition:transform .22s,box-shadow .22s}
+    .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(11,14,29,0.08)}
+    .card .imgwrap{height:170px;border-radius:10px;overflow:hidden;margin-bottom:12px;background:linear-gradient(180deg, #f8fafc, #eef2ff)}
+    .card h4{margin:6px 0}
+    .price{font-weight:700;color:var(--accent)}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* ======================
+       Footer
+       ====================== */
+    footer{margin-top:28px;padding:12px;text-align:center;color:var(--muted)}
+
+    /* ======================
+       Modal Add Product
+       ====================== */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);visibility:hidden;opacity:0;transition:opacity .18s}
+    .modal.open{visibility:visible;opacity:1}
+    .modal-card{background:var(--card);padding:18px;border-radius:12px;max-width:720px;width:100%;box-shadow:0 30px 60px rgba(11,14,29,0.3)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-row input[type='text'], .form-row input[type='number'], textarea{padding:10px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);width:100%}
+    textarea{resize:vertical;min-height:90px}
+    .image-preview{height:120px;border-radius:10px;overflow:hidden;border:1px dashed rgba(15,23,42,0.06);display:flex;align-items:center;justify-content:center}
+
+    /* ======================
+       Responsive
+       ====================== */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr;}
+      .grid{grid-template-columns:repeat(2,1fr)}
+      nav{display:none}
+      .login-row{margin-left:auto}
+    }
+    @media (max-width:560px){
+      .grid{grid-template-columns:1fr}
+      .container{padding:12px}
+      .login-row input{min-width:120px}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">SV</div>
+        <div>
+          <div style="font-weight:700">Shop Verse</div>
+          <div style="font-size:12px;color:var(--muted)">Minimal eCommerce demo</div>
+        </div>
+      </div>
+      <nav id="main-nav">
+        <a href="#home" data-link="home" class="active">Home</a>
+        <a href="#products" data-link="products">Products</a>
+        <a href="#about" data-link="about">About</a>
+      </nav>
+
+      <div class="login-row">
+        <input id="email-input" type="email" placeholder="Enter email to login" aria-label="email">
+        <button id="login-btn" class="btn">Login</button>
+        <button id="logout-btn" class="btn ghost" style="display:none">Logout</button>
+      </div>
+    </header>
+
+    <!-- Home -->
+    <section id="home">
+      <div class="hero">
+        <div>
+          <h1>Shop Verse — modern minimal shop</h1>
+          <p>A tiny, responsive eCommerce demo built with pure HTML, CSS, and JavaScript. Add products locally (admin only) and they'll persist in localStorage.</p>
+          <div class="cta">
+            <a href="#products" class="btn">Browse Products</a>
+            <span style="display:inline-block;width:12px"></span>
+            <button id="admin-add-btn" class="btn" style="display:none">Add Product (Admin)</button>
+          </div>
+        </div>
+        <div class="banner">
+          <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0d0e6a3f2b2d9b8a0b9c7f8b9c6d2b1a" alt="banner">
+        </div>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <section id="products" style="display:none">
+      <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <h2 style="margin:0">Products</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="add-top-btn" class="btn" style="display:none">+ Add Product</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search"><input id="search-input" placeholder="Search products by name or description"></div>
+        <select id="category-select" class="select">
+          <option value="all">All categories</option>
+        </select>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button id="clear-products" class="btn ghost">Reset Products</button>
+        </div>
+      </div>
+
+      <div id="products-grid" class="grid"></div>
+    </section>
+
+    <!-- About -->
+    <section id="about" style="display:none">
+      <div style="padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.45));border-radius:12px">
+        <h2>About Shop Verse</h2>
+        <p>We are a small demo shop built to showcase a simple, local-only product admin flow using localStorage. Great for prototyping and learning.</p>
+        <p class="muted">Contact: <a href="mailto:hello@shopverse.test">hello@shopverse.test</a> • Admin email: <strong>try58328@gmail.com</strong></p>
+      </div>
+    </section>
+
+    <footer>
+      © <span id="year"></span> Shop Verse. All rights reserved.
+    </footer>
+  </div>
+
+  <!-- Modal for Add Product -->
+  <div id="modal" class="modal">
+    <div class="modal-card">
+      <h3>Add New Product</h3>
+      <div style="display:flex;gap:12px;margin-top:8px;flex-direction:column">
+        <div class="form-row">
+          <input id="p-name" type="text" placeholder="Product name">
+          <input id="p-price" type="number" placeholder="Price (e.g. 29.99)">
+        </div>
+        <textarea id="p-desc" placeholder="Short description"></textarea>
+        <div style="display:flex;gap:12px;align-items:center">
+          <label style="display:block;width:100%">
+            <div class="image-preview" id="image-preview">No image chosen</div>
+            <input id="p-image" type="file" accept="image/*" style="display:none">
+          </label>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <select id="p-category" class="select">
+              <option value="Uncategorized">Uncategorized</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Home">Home</option>
+              <option value="Electronics">Electronics</option>
+            </select>
+            <div style="display:flex;gap:8px">
+              <button id="save-product" class="btn">Save</button>
+              <button id="cancel-product" class="btn ghost">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --------------------
+    // Basic helpers + app state
+    // --------------------
+    const ADMIN_EMAIL = 'try58328@gmail.com';
+    const navLinks = document.querySelectorAll('#main-nav a');
+    const sections = {home:document.getElementById('home'), products:document.getElementById('products'), about:document.getElementById('about')};
+    const yearEl = document.getElementById('year'); yearEl.textContent = new Date().getFullYear();
+
+    function showSection(name){
+      Object.keys(sections).forEach(k => sections[k].style.display = (k===name)?'block':'none');
+      navLinks.forEach(a => a.classList.toggle('active', a.dataset.link===name));
+      location.hash = name;
+    }
+
+    // Initialize route from hash
+    const start = (location.hash||'#home').replace('#','');
+    showSection(start in sections ? start : 'home');
+
+    navLinks.forEach(a => a.addEventListener('click', e=>{e.preventDefault(); showSection(a.dataset.link)}));
+
+    // --------------------
+    // Authentication (simulated)
+    // --------------------
+    const emailInput = document.getElementById('email-input');
+    const loginBtn = document.getElementById('login-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const adminAddBtn = document.getElementById('admin-add-btn');
+    const addTopBtn = document.getElementById('add-top-btn');
+
+    function setLoggedIn(email){
+      localStorage.setItem('sv_user', email);
+      updateAuthUI();
+    }
+    function logout(){
+      localStorage.removeItem('sv_user');
+      updateAuthUI();
+    }
+
+    function getLoggedIn(){
+      return localStorage.getItem('sv_user') || null;
+    }
+
+    function updateAuthUI(){
+      const user = getLoggedIn();
+      if(user){
+        emailInput.style.display = 'none';
+        loginBtn.style.display = 'none';
+        logoutBtn.style.display = 'inline-block';
+        // show admin controls only if admin
+        const isAdmin = user.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        adminAddBtn.style.display = isAdmin ? 'inline-block' : 'none';
+        addTopBtn.style.display = isAdmin ? 'inline-block' : 'none';
+        document.getElementById('admin-add-btn').style.display = isAdmin ? 'inline-block' : 'none';
+      } else {
+        emailInput.style.display = '';
+        loginBtn.style.display = '';
+        logoutBtn.style.display = 'none';
+        adminAddBtn.style.display = 'none';
+        addTopBtn.style.display = 'none';
+      }
+    }
+
+    loginBtn.addEventListener('click', ()=>{
+      const val = emailInput.value.trim();
+      if(!val){alert('Please enter an email');return}
+      setLoggedIn(val);
+      alert('Logged in as ' + val + (val.toLowerCase()===ADMIN_EMAIL ? ' (admin)':'') );
+    });
+    logoutBtn.addEventListener('click', ()=>{logout();alert('Logged out')});
+
+    // on load, update UI
+    updateAuthUI();
+
+    // --------------------
+    // Product storage & rendering
+    // --------------------
+    const PRODUCTS_KEY = 'sv_products_v1';
+    function saveProducts(arr){ localStorage.setItem(PRODUCTS_KEY, JSON.stringify(arr)); }
+    function loadProducts(){ try{ return JSON.parse(localStorage.getItem(PRODUCTS_KEY)) || []; } catch(e){return []} }
+
+    // Pre-populate sample products on first run
+    if(!localStorage.getItem(PRODUCTS_KEY)){
+      const sample = [
+        {id:genId(),name:'Classic T-shirt',price:19.99,desc:'Soft cotton t-shirt',img:'https://images.unsplash.com/photo-1520975919376-7c8a1b849b53?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=deadbeef',category:'Clothing'},
+        {id:genId(),name:'Minimal Watch',price:129,desc:'Sleek unisex watch',img:'https://images.unsplash.com/photo-1520975919376-7c8a1b849b53?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=deadbeef',category:'Accessories'},
+        {id:genId(),name:'Cozy Mug',price:9.5,desc:'Ceramic mug',img:'https://images.unsplash.com/photo-1511452885606-1b0a8b7e6a1e?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=feedface',category:'Home'}
+      ];
+      saveProducts(sample);
+    }
+
+    function genId(){return 'p_' + Math.random().toString(36).slice(2,9)}
+
+    const grid = document.getElementById('products-grid');
+    const searchInput = document.getElementById('search-input');
+    const categorySelect = document.getElementById('category-select');
+
+    function renderProducts(){
+      const all = loadProducts();
+      // build category list
+      const cats = new Set(all.map(p=>p.category||'Uncategorized'));
+      const prev = categorySelect.value || 'all';
+      categorySelect.innerHTML = '<option value="all">All categories</option>' + [...cats].map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if([...categorySelect.options].some(o=>o.value===prev)) categorySelect.value = prev;
+
+      const q = (searchInput.value||'').toLowerCase().trim();
+      const catFilter = categorySelect.value;
+      const filtered = all.filter(p=>{
+        const matchesQ = !q || (p.name + ' ' + p.desc).toLowerCase().includes(q);
+        const matchesCat = catFilter==='all' ? true : (p.category === catFilter);
+        return matchesQ && matchesCat;
+      });
+
+      grid.innerHTML = filtered.map(p=>`<div class="card" data-id="${p.id}">
+        <div class="imgwrap"><img src="${p.img}" alt="${escapeHtml(p.name)}"></div>
+        <h4>${escapeHtml(p.name)}</h4>
+        <div class="muted">${escapeHtml(p.desc)}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+          <div class="price">$${Number(p.price).toFixed(2)}</div>
+          <div class="muted">${escapeHtml(p.category||'Uncategorized')}</div>
+        </div>
+      </div>
+      `).join('') || '<div style="color:var(--muted);padding:18px;border-radius:10px;background:rgba(255,255,255,0.5);margin-top:12px">No products found</div>';
+    }
+
+    // helper to avoid XSS when injecting tiny bits
+    function escapeHtml(s){ return String(s)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g,'&#39;'); }
+
+    // initial render
+    renderProducts();
+
+    // search + filter events
+    searchInput.addEventListener('input', renderProducts);
+    categorySelect.addEventListener('change', renderProducts);
+
+    // reset products button (for demo/testing)
+    document.getElementById('clear-products').addEventListener('click', ()=>{
+      if(confirm('Reset products to sample set?')){
+        localStorage.removeItem(PRODUCTS_KEY);
+        location.reload();
+      }
+    });
+
+    // --------------------
+    // Modal UI + add product logic
+    // --------------------
+    const modal = document.getElementById('modal');
+    const pImage = document.getElementById('p-image');
+    const imagePreview = document.getElementById('image-preview');
+    const saveBtn = document.getElementById('save-product');
+    const cancelBtn = document.getElementById('cancel-product');
+
+    function openModal(){
+      // restriction check
+      const user = getLoggedIn();
+      if(!user || user.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){ alert('Only admin (try58328@gmail.com) may add products.'); return; }
+      modal.classList.add('open');
+    }
+    function closeModal(){ modal.classList.remove('open'); clearModal(); }
+
+    document.getElementById('admin-add-btn').addEventListener('click', openModal);
+    document.getElementById('add-top-btn').addEventListener('click', openModal);
+
+    // open file chooser when preview clicked
+    imagePreview.addEventListener('click', ()=>pImage.click());
+    pImage.addEventListener('change', async (e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      if(!file.type.startsWith('image/')){ alert('Please choose an image'); return;} 
+      const dataUrl = await readFileAsDataURL(file);
+      imagePreview.innerHTML = `<img src="${dataUrl}" alt="preview" style="height:100%;width:100%;object-fit:cover">`;
+      imagePreview.dataset.img = dataUrl; // store temporarily
+    });
+
+    function readFileAsDataURL(file){
+      return new Promise((res,rej)=>{
+        const fr = new FileReader();
+        fr.onload = ()=>res(fr.result);
+        fr.onerror = rej;
+        fr.readAsDataURL(file);
+      });
+    }
+
+    saveBtn.addEventListener('click', ()=>{
+      const name = document.getElementById('p-name').value.trim();
+      const price = Number(document.getElementById('p-price').value);
+      const desc = document.getElementById('p-desc').value.trim();
+      const category = document.getElementById('p-category').value;
+      const img = imagePreview.dataset.img || 'https://via.placeholder.com/400x300?text=No+Image';
+      if(!name || !desc || !price){ alert('Please fill name, price, and description'); return; }
+
+      const arr = loadProducts();
+      arr.unshift({id:genId(),name,price,desc,img,category});
+      saveProducts(arr);
+      renderProducts();
+      closeModal();
+      alert('Product added (stored locally)');
+    });
+
+    cancelBtn.addEventListener('click', ()=>{closeModal()});
+
+    // close modal on outside click
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+
+    function clearModal(){
+      document.getElementById('p-name').value='';
+      document.getElementById('p-price').value='';
+      document.getElementById('p-desc').value='';
+      document.getElementById('p-category').value='Uncategorized';
+      pImage.value='';
+      imagePreview.dataset.img='';
+      imagePreview.innerHTML = 'No image chosen';
+    }
+
+    // Open modal if admin click on Add Product in hero
+    document.getElementById('admin-add-btn').addEventListener('click', openModal);
+
+    // small UX: pressing Esc closes modal
+    window.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeModal(); });
+
+    // ======================
+    // End of app
+    // ======================
+
+  </script>
+</body>
+</html>
